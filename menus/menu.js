@@ -33,10 +33,6 @@ export function menuPrincipal(nome, usuario, cargo) {
 ୨୧ ━━━〔 *QUIZZES* 〕━━━ ୨୧
 
 ┃ !quiz
-┃ !quiz geral
-┃ !quiz animais
-┃ !quiz anime
-┃ !quiz desenhos
 
 ୨୧ ━━━〔 *JOGOS* 〕━━━ ୨୧
 

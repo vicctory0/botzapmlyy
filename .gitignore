@@ -14,3 +14,4 @@ sessions/
 # Segredos
 .env
 .env.*
+auth_info_baileys_backup/
