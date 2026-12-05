@@ -1,14 +1,44 @@
+import makeWASocket, {
+    DisconnectReason,
+    useMultiFileAuthState
+} from '@whiskeysockets/baileys';
 
-console.log("================================");
-console.log("       BOTZAP INICIADO");
-console.log("================================");
+import qrcode from 'qrcode-terminal';
 
-console.log("Status: Funcionando");
-console.log("Linguagem: JavaScript");
-console.log("Conexão: Baileys");
-console.log("Ambiente: Termux");
+async function conectarWhatsApp() {
+    const { state, saveCreds } = await useMultiFileAuthState(
+        'auth_info_baileys'
+    );
 
-console.log("--------------------------------");
-console.log("Aguardando próxima etapa...");
+    const sock = makeWASocket({
+        auth: state
+    });
 
+    sock.ev.on('connection.update', (update) => {
+        const { connection, lastDisconnect, qr } = update;
 
+        if (qr) {
+            console.log('\nEscaneie o QR Code pelo WhatsApp:\n');
+            qrcode.generate(qr, { small: true });
+        }
+
+        if (connection === 'open') {
+            console.log('\nBOTZAP conectado com sucesso! 🚀');
+        }
+
+        if (connection === 'close') {
+            const motivo = lastDisconnect?.error?.output?.statusCode;
+
+            if (motivo !== DisconnectReason.loggedOut) {
+                console.log('Conexão perdida. Tentando reconectar...');
+                setTimeout(conectarWhatsApp, 3000);
+            } else {
+                console.log('Sessão encerrada. Será necessário conectar novamente.');
+            }
+        }
+    });
+
+    sock.ev.on('creds.update', saveCreds);
+}
+
+conectarWhatsApp();
