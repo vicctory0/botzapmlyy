@@ -4,6 +4,7 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys';
 
 import qrcode from 'qrcode-terminal';
+import { executarComando } from './sistemas/commands.js';
 
 async function conectarWhatsApp() {
     const { state, saveCreds } = await useMultiFileAuthState(
@@ -23,7 +24,7 @@ async function conectarWhatsApp() {
         }
 
         if (connection === 'open') {
-            console.log('\nBOTZAP conectado com sucesso! 🚀');
+            console.log('\nMILADY conectada com sucesso! 🌸');
         }
 
         if (connection === 'close') {
@@ -33,12 +34,45 @@ async function conectarWhatsApp() {
                 console.log('Conexão perdida. Tentando reconectar...');
                 setTimeout(conectarWhatsApp, 3000);
             } else {
-                console.log('Sessão encerrada. Será necessário conectar novamente.');
+                console.log('Sessão encerrada. Conecte novamente.');
             }
         }
     });
 
     sock.ev.on('creds.update', saveCreds);
+
+    sock.ev.on('messages.upsert', async ({ messages, type }) => {
+        if (type !== 'notify') return;
+
+        for (const msg of messages) {
+            if (!msg.message || msg.key.fromMe) continue;
+
+            const jid = msg.key.remoteJid;
+
+            if (jid === 'status@broadcast') continue;
+
+            const texto =
+                msg.message.conversation ||
+                msg.message.extendedTextMessage?.text ||
+                '';
+
+            if (!texto.startsWith('!')) continue;
+
+            const [comando] = texto.slice(1).trim().toLowerCase().split(/\s+/);
+
+            if (!comando) continue;
+
+            const usuario = msg.pushName || 'Usuário';
+
+            await executarComando(
+                sock,
+                msg,
+                comando,
+                usuario,
+                'Membro'
+            );
+        }
+    });
 }
 
-conectarWhatsApp();
+conectarWhatsApp().catch(console.error);
