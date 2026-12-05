@@ -1,0 +1,16 @@
+# Dependências
+node_modules/
+
+# Autenticação do WhatsApp
+auth_info_baileys/
+baileys_auth_info/
+session/
+sessions/
+
+# Arquivos temporários
+*.log
+.DS_Store
+
+# Segredos
+.env
+.env.*
