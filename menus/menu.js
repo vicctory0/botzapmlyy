@@ -1,8 +1,8 @@
 export function menuPrincipal(nome, usuario, cargo) {
     return `
-╔═ ❄️ ═══ ❄️ MILADY ❄️ ═══ ❄️ ═╗
+╔═ 🌸 ═══ 🌸 MILADY 🌸 ═══ 🌸 ═╗
 ║
-║ ❄️ Nome: MILADY
+║ 🌸 Nome: MILADY
 ║ 👤 Usuário: ${usuario}
 ║ ⌨️ Prefixo: [ ! ]
 ║ 🕒 Hora: ${new Date().toLocaleTimeString('pt-BR', {
@@ -12,7 +12,7 @@ export function menuPrincipal(nome, usuario, cargo) {
 ║
 ╚══════════════════════════╝
 
-       ❄️ MENU PRINCIPAL ❄️
+       🌸 MENU PRINCIPAL 🌸
 
 ║ 👑 !dono
 ║ 📖 !menudono
@@ -23,7 +23,6 @@ export function menuPrincipal(nome, usuario, cargo) {
 ║ ℹ️ !info
 ║ ⭐ !menuvip
 
-╚═ ❄️ ═══ MILADY ❄️ ═══ ❄️ ═╝
+╚═ 🌸 ═══ MILADY 🌸 ═══ 🌸 ═╝
 `;
 }
-
