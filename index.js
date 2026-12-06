@@ -41,38 +41,66 @@ async function conectarWhatsApp() {
 
     sock.ev.on('creds.update', saveCreds);
 
-    sock.ev.on('messages.upsert', async ({ messages, type }) => {
-        if (type !== 'notify') return;
 
-        for (const msg of messages) {
-            if (!msg.message || msg.key.fromMe) continue;
+sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return;
 
-            const jid = msg.key.remoteJid;
+    for (const msg of messages) {
+        if (!msg.message || msg.key.fromMe) continue;
 
-            if (jid === 'status@broadcast') continue;
+        const jid = msg.key.remoteJid;
 
-            const texto =
-                msg.message.conversation ||
-                msg.message.extendedTextMessage?.text ||
-                '';
+        if (
+            jid === 'status@broadcast' ||
+            jid.endsWith('@g.us')
+        ) continue;
 
-            if (!texto.startsWith('!')) continue;
+        const texto =
+            msg.message.conversation ||
+            msg.message.extendedTextMessage?.text ||
+            msg.message.imageMessage?.caption ||
+            msg.message.videoMessage?.caption ||
+            msg.message.documentMessage?.caption ||
+            '';
 
-            const [comando] = texto.slice(1).trim().toLowerCase().split(/\s+/);
-
-            if (!comando) continue;
-
-            const usuario = msg.pushName || 'Usuário';
-
-            await executarComando(
-                sock,
-                msg,
-                comando,
-                usuario,
-                'Membro'
-            );
+        if (!texto.trim()) {
+            await sock.sendMessage(jid, {
+                text: '🌸 Olá! Sou a Milady!\nPara conhecer os comandos disponíveis nesta conversa, digite *!menu*.'
+            });
+            continue;
         }
-    });
+
+        if (!texto.trim().startsWith('!')) {
+            await sock.sendMessage(jid, {
+                text: '🌸 Olá! Sou a Milady!\nPara conhecer os comandos disponíveis nesta conversa, digite *!menu*.'
+            });
+            continue;
+        }
+
+        const [comando] = texto.slice(1).trim().toLowerCase().split(/\s+/);
+
+        if (!comando) continue;
+
+        const usuario = msg.pushName || 'Usuário';
+
+        const reconhecido = await executarComando(
+            sock,
+            msg,
+            comando,
+            usuario,
+            'Membro'
+        );
+
+        if (!reconhecido) {
+            await sock.sendMessage(jid, {
+                text: '🌸 Não reconheci esse comando!\nDigite *!menu* para consultar os comandos disponíveis.'
+            });
+        }
+    }
+});
+
+
+
 }
 
 conectarWhatsApp().catch(console.error);

@@ -1,10 +1,22 @@
 
 import { menuPrincipal } from '../menus/menu.js'
+import { criarSticker } from './sticker.js';
 
 export async function executarComando(sock, msg, comando, usuario, cargo) {
     const jid = msg.key.remoteJid
 
     switch (comando) {
+
+case 'sticker':
+    if (!msg.message?.imageMessage) {
+        await sock.sendMessage(jid, {
+            text: '🌸 Envie uma imagem com a legenda *!sticker* para criar sua figurinha!'
+        });
+        break;
+    }
+
+    await criarSticker(sock, msg);
+    break;
 
         case 'menu':
             await sock.sendMessage(jid, {
